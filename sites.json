@@ -1,0 +1,14 @@
+[
+  {
+    "name": "TELE2 Tower Rīga",
+    "lat": 57.217515,
+    "lon": 22.475064,
+    "radius": 800
+  },
+  {
+    "name": "TELE2 Tower Jelgava",
+    "lat": 56.6511,
+    "lon": 23.7214,
+    "radius": 1000
+  }
+]

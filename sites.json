@@ -3,12 +3,12 @@
     "name": "TELE2 Tower Rīga",
     "lat": 57.375312,
     "lon": 25.016283,
-    "radius": 800
+    "radius": 2000
   },
   {
     "name": "TELE2 Tower Jelgava",
     "lat": 56.6511,
     "lon": 23.7214,
-    "radius": 1000
+    "radius": 2000
   }
 ]

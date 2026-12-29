@@ -4,18 +4,9 @@ import json
 import math
 from datetime import datetime
 
-# ============== CONFIG ==============
-NTFY_TOPIC = "tele2-outages-k7x9p"   # ← CHANGE THIS to your topic
-# ====================================
-
+NTFY_TOPIC = "tele2-outages-k7x9p"   # ← make sure this is YOUR topic
 NTFY_URL = f"https://ntfy.sh/{NTFY_TOPIC}"
 DATA_URL = "https://lv-outage-data.edge-static.workers.dev/live/window.json.gz"
-
-def mercator_to_wgs84(x, y):
-    lon = (x / 20037508.34) * 180.0
-    lat = (y / 20037508.34) * 180.0
-    lat = 180.0 / math.pi * (2 * math.atan(math.exp(lat * math.pi / 180.0)) - math.pi / 2)
-    return lat, lon
 
 def haversine(lat1, lon1, lat2, lon2):
     R = 6371000
@@ -38,35 +29,33 @@ def send_ntfy(title, message):
     )
 
 def main():
-    # Load sites
     with open("sites.json") as f:
         sites = json.load(f)
 
-    # Fetch outages
     r = requests.get(DATA_URL, timeout=30)
     data = json.loads(gzip.decompress(r.content))
     pts = data["pts"]
 
     outages = []
     for i in range(len(pts["c"])):
-        if pts["c"][i] not in (0, 1):  # only active + new
+        # 0 = unplanned (what we want)
+        if pts["c"][i] != 0:
             continue
-        lat, lon = mercator_to_wgs84(pts["x"][i], pts["y"][i])
+        # Coordinates are stored as lat/lon * 100000
+        lon = pts["x"][i] / 100000.0
+        lat = pts["y"][i] / 100000.0
         outages.append({"lat": lat, "lon": lon})
 
-    print(f"{datetime.now()} – Active/new outages: {len(outages)}")
+    print(f"{datetime.now()} – Unplanned outages: {len(outages)}")
 
     for site in sites:
         name = site["name"]
         lat = site["lat"]
         lon = site["lon"]
-        radius = site.get("radius", 800)
+        radius = site.get("radius", 1200)   # increased default radius
 
-        nearby = []
-        for o in outages:
-            dist = haversine(lat, lon, o["lat"], o["lon"])
-            if dist <= radius:
-                nearby.append(dist)
+        nearby = [haversine(lat, lon, o["lat"], o["lon"]) for o in outages]
+        nearby = [d for d in nearby if d <= radius]
 
         if nearby:
             closest = min(nearby)

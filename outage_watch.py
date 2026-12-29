@@ -38,16 +38,15 @@ def main():
 
     outages = []
     for i in range(len(pts["c"])):
-        # 0 = unplanned (what we want)
-        if pts["c"][i] != 0:
+                # 0 = unplanned, 1 = planned
+        if pts["c"][i] not in (0, 1):
             continue
         # Coordinates are stored as lat/lon * 100000
         lon = pts["x"][i] / 100000.0
         lat = pts["y"][i] / 100000.0
         outages.append({"lat": lat, "lon": lon})
 
-    print(f"{datetime.now()} – Unplanned outages: {len(outages)}")
-
+    print(f"{datetime.now()} – Active outages (planned + unplanned): {len(outages)}")
     for site in sites:
         name = site["name"]
         lat = site["lat"]
